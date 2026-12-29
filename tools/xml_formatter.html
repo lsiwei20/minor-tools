@@ -369,12 +369,14 @@
       }
 
       // 1. 验证语法正确性
-      // 兼容处理：部分来源会把换行/缩进转义成字面量 \n、\t、\r，先还原成真实空白
+      // 兼容处理：部分来源会把 XML 整体按字符串转义（\n、\t、\r、\"、\'），先还原成真实字符
       const normalizedXml = rawXml
         .replace(/\\r\\n/g, '\r\n')
         .replace(/\\n/g, '\n')
         .replace(/\\t/g, '\t')
-        .replace(/\\r/g, '\r');
+        .replace(/\\r/g, '\r')
+        .replace(/\\"/g, '"')
+        .replace(/\\'/g, "'");
 
       const parser = new DOMParser();
       const xmlDoc = parser.parseFromString(normalizedXml, "text/xml");
