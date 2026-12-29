@@ -369,8 +369,15 @@
       }
 
       // 1. 验证语法正确性
+      // 兼容处理：部分来源会把换行/缩进转义成字面量 \n、\t、\r，先还原成真实空白
+      const normalizedXml = rawXml
+        .replace(/\\r\\n/g, '\r\n')
+        .replace(/\\n/g, '\n')
+        .replace(/\\t/g, '\t')
+        .replace(/\\r/g, '\r');
+
       const parser = new DOMParser();
-      const xmlDoc = parser.parseFromString(rawXml, "text/xml");
+      const xmlDoc = parser.parseFromString(normalizedXml, "text/xml");
       const parserError = xmlDoc.getElementsByTagName("parsererror");
 
       if (parserError.length > 0) {
@@ -389,7 +396,7 @@
 
       let formatted = '';
       let reg = /(>)(<)(\/*)/g;
-      let xml = rawXml.replace(reg, '$1\r\n$2$3');
+      let xml = normalizedXml.replace(reg, '$1\r\n$2$3');
       let pad = 0;
 
       xml.split('\r\n').forEach((node) => {
